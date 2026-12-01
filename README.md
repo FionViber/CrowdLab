@@ -1,6 +1,6 @@
 # CrowdLab
 
-[Open CrowdLab](https://fionviber.github.io/CrowdLab/)
+[Open CrowdLab](https://crowdlab.pages.dev/)
 
 Adjust room layouts, walls and exits, run crowd simulations, inspect throughput and export results.
 
