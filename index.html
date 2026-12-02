@@ -920,16 +920,16 @@ input::-webkit-slider-thumb,input::-webkit-slider-runnable-track,input::-webkit-
     getStats() { return { ...this._snapshot(), history: this.history } }
     get actual() { return this._snapshot() }
 
-    setParams(partial = {}) {
+    setParams(partial = {}, { newBatch = false } = {}) {
       if (!partial || typeof partial !== 'object' || Array.isArray(partial)) return this
       const old = this.params
       this.params = this._normalizeParams(partial)
-      const p = this.params, modeChanged = old.mode !== p.mode
+      const p = this.params, cohortChanged = old.mode !== p.mode || (newBatch && p.mode === 'finite')
       const populationGiven = Object.prototype.hasOwnProperty.call(partial, 'population') && Number.isFinite(finite(partial.population, NaN))
       const sourceChanged = old.sourceX !== p.sourceX || old.sourceY !== p.sourceY
       const geometryKeys = ['doorWidth', 'guideAngle', 'guideLength', 'guideOffset', 'preset']
       const geometryChanged = geometryKeys.some(key => old[key] !== p[key])
-      if (modeChanged) {
+      if (cohortChanged) {
         this._cohortId++
         this.batchExited = 0
         this.batchStartTime = p.mode === 'finite' ? this.time : null
@@ -961,7 +961,7 @@ input::-webkit-slider-thumb,input::-webkit-slider-runnable-track,input::-webkit-
         this._rebuildGeometry()
         this._settleAfterGeometry()
       }
-      this._reconcilePopulation(modeChanged || populationGiven || sourceChanged || geometryChanged || old.seed !== p.seed)
+      this._reconcilePopulation(cohortChanged || populationGiven || sourceChanged || geometryChanged || old.seed !== p.seed)
       return this
     }
 
@@ -2041,7 +2041,7 @@ input::-webkit-slider-thumb,input::-webkit-slider-runnable-track,input::-webkit-
       const data = validateScene(JSON.parse(text))
       state.pendingParams = null; state.pendingObstacles = null
       clearGesture(true)
-      engine.setParams(data.parameters)
+      engine.setParams(data.parameters, { newBatch: true })
       if (data.parameters.preset === 'custom') engine.setObstacles(data.obstacles)
       afterLiveChange(); updateSelection(); notify('sceneLoaded')
     } catch (_) { if (request === loadSequence) notify('sceneInvalid') }
